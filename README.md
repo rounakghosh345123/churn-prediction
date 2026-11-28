@@ -1,83 +1,127 @@
 # Customer Churn Prediction
 
-Predicting which customers are likely to cancel their subscription, so a retention team can act *before* they leave — not after.
+An end-to-end machine learning project that estimates which Telco customers may cancel their service, helping customer-success teams prioritize thoughtful, targeted retention outreach.
 
-## Problem Statement
+The project includes two dashboards:
 
-**Customer churn is a major challenge for subscription-based businesses because losing existing customers directly affects revenue and increases the cost of acquiring new customers. This project develops a machine learning model to identify customers who are at high risk of churning before they leave, enabling the company to implement targeted retention strategies and improve long-term customer loyalty.**
+| Dashboard | Description | Link |
+|---|---|---|
+| **Streamlit model dashboard** | Python-backed application using the trained XGBoost model, scaler, and model feature schema | [Open Streamlit dashboard](https://churn-prediction-qffknrtvw5yxztu9vv4aqz.streamlit.app/) |
+| **Vercel retention dashboard** | Browser-native customer-success workspace built with HTML, CSS, and vanilla JavaScript | [Open Vercel dashboard](https://churn-prediction.vercel.app/) |
+
+## Project Overview
+
+Customer churn affects recurring revenue and increases the cost of replacing existing customers. This project uses customer account details, service subscriptions, contract information, billing, and tenure to identify churn risk and support retention decisions.
+
+The analysis uses the Telco Customer Churn dataset and covers:
+
+- Exploratory analysis of churn rates across customer and service segments
+- Data cleaning and categorical feature encoding
+- Feature engineering for tenure bands, average monthly spend, and active services
+- Training-set-only SMOTE to address class imbalance
+- Logistic Regression, Random Forest, and tuned XGBoost comparison
+- SHAP-based model explainability and customer-level business framing
+
+Predictions are estimates to help prioritize customer conversations; they should not replace customer context or be treated as certainty.
 
 ## Dataset
 
-- **Source:** [Telco Customer Churn (Kaggle)](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
-- **Size:** 7,043 customers, 21 features
-- **Target:** `Churn` (Yes/No)
+- **Source:** [Telco Customer Churn dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
+- **Size:** 7,043 customers and 21 original features
+- **Target:** `Churn` (`Yes` / `No`)
 
-## Approach
+## Model Results
 
-1. **EDA** — explored churn distribution, churn rate by contract type/tenure/payment method, feature correlations
-2. **Cleaning & Feature Engineering** — fixed a hidden data-type issue in `TotalCharges`, encoded categorical variables, engineered 3 new features (`tenure_group`, `avg_monthly_spend`, `num_services`)
-3. **Class Imbalance** — applied SMOTE on the training set only (dataset was ~73/27 imbalanced)
-4. **Modeling** — compared Logistic Regression, Random Forest, and XGBoost; tuned the best model with GridSearchCV
-5. **Explainability** — used SHAP to identify and visualize the top churn drivers, both overall and per-customer
-6. **Business Framing** — translated model output into an estimated USD impact of a targeted retention campaign
-
-## Key Results
-
-| Model | ROC-AUC | Recall (Churn class) |
-|---|---|---|
+| Model | ROC-AUC | Churn recall |
+|---|---:|---:|
 | Logistic Regression | 0.829 | 0.68 |
 | Random Forest | 0.819 | 0.62 |
-| XGBoost (tuned) | **0.839** | **0.68** |
+| Tuned XGBoost | **0.839** | **0.68** |
 
-**Top churn drivers (via SHAP):**
+The project’s SHAP analysis highlights tenure, Fiber optic internet, contract type, electronic-check payment, and number of subscribed services as important churn signals.
 
-1. **Tenure** – Customers with shorter tenure are significantly more likely to churn, while long-term customers tend to remain loyal.
-2. **Internet Service (Fiber Optic)** – Customers using Fiber Optic Internet show a higher likelihood of churning than those using other internet services.
-3. **Contract Type** – Customers on month-to-month contracts are at a higher risk of churn, whereas one-year and two-year contracts greatly reduce churn risk.
-4. **Payment Method (Electronic Check)** – Customers paying through Electronic Check have a higher probability of leaving the company.
-5. **Number of Services** – Customers subscribed to multiple services are generally less likely to churn, indicating stronger customer engagement.
+The business-impact analysis estimates that targeting the highest-risk 20% of customers could retain 84 customers, preserve approximately $84,300 in customer lifetime value, and produce an estimated net benefit of $70,250 after campaign costs. These figures are project estimates, not guaranteed outcomes.
 
-## Business Impact
+## Dashboards
 
-> By targeting the top 20% highest-risk customers identified by the tuned XGBoost model with a retention campaign, we estimate a campaign cost of 14,050 USD while retaining 84 customers. This could preserve nearly 84,300 USD in customer lifetime value, resulting in an estimated net benefit of 70,250 USD. These results demonstrate that using machine learning to focus retention efforts on high-risk customers is significantly more cost-effective than offering discounts to every customer, leading to better resource utilization and higher business profitability.
+### 1. Streamlit model dashboard
 
-## How to Run
+The original Python dashboard loads:
+
+- `churn_model.pkl`
+- `scaler.pkl`
+- `model_columns.pkl`
+
+It applies the project's feature engineering and one-hot encoding, aligns the resulting row to the model's training schema, scales the numeric fields, and displays the model's churn probability. Its risk bands are:
+
+- **High:** 60% or above
+- **Medium:** 30% to below 60%
+- **Low:** below 30%
+
+**Live link:** [churn-prediction-qffknrtvw5yxztu9vv4aqz.streamlit.app](https://churn-prediction-qffknrtvw5yxztu9vv4aqz.streamlit.app/)
+
+### 2. Vercel retention dashboard
+
+The new dashboard is a static customer-success workspace with account inputs, a churn-risk gauge, revenue-at-risk estimate, tenure segment, active add-on count, risk signals, and suggested outreach prompts.
+
+- `index.html` — dashboard layout and customer inputs
+- `styles.css` — responsive light-theme customer-success design
+- `app.js` — interactive inputs, live risk estimate, risk factors, and reset controls
+
+The browser dashboard requires no Python, Streamlit, React, or backend. A browser cannot directly execute the Python/XGBoost pickle, so its client-side score is a transparent heuristic based on the project's documented churn drivers—not the trained model prediction. Use the Streamlit dashboard for predictions from the serialized model.
+
+**Live link:** [churn-prediction.vercel.app](https://churn-prediction.vercel.app/)
+
+## Repository Structure
+
+```text
+.
+├── index.html                         # Static Vercel retention dashboard
+├── styles.css                         # Dashboard styling
+├── app.js                             # Browser interaction and heuristic score
+├── app.py                              # Streamlit model dashboard
+├── churn_model.pkl                    # Trained churn classifier
+├── scaler.pkl                          # Numeric feature scaler
+├── model_columns.pkl                   # Ordered encoded model columns
+├── churn_project_trial.ipynb           # Data and modelling workflow
+├── data/                               # Source customer churn data
+├── vercel.json                         # Static Vercel deployment config
+├── requirements.txt                    # Python dependencies
+└── README.md
+```
+
+## Run Locally
+
+### Static dashboard
+
+Open `index.html` in a browser or run a local static server:
 
 ```bash
-# Clone the repo
+npx serve .
+```
+
+### Streamlit dashboard
+
+```bash
 git clone https://github.com/rounakghosh345123/churn-prediction.git
 cd churn-prediction
 
-# Set up environment (Anaconda)
 conda create -n churn python=3.10 -y
 conda activate churn
 pip install -r requirements.txt
-
-# Run the notebook
-jupyter notebook churn_project_trial.ipynb
-
-# Run the app
 streamlit run app.py
-``` 
+```
 
-## Live Demo
+### Notebook
 
-🔗 [Try the app here](https://churn-prediction-qffknrtvw5yxztu9vv4aqz.streamlit.app/)
-
-## Screenshots
-
-**Model performance — ROC curve comparison:**
-![ROC Curve](roc_curve.png)
-
-**SHAP summary plot — top churn drivers:**
-![SHAP Summary](shap_summary.png)
-
-**Live app — high-risk customer (88.2% churn probability):**
-![High Risk Example](app_high_risk.png)
-
-**Live app — low-risk customer (7% churn probability):**
-![Low Risk Example](app_low_risk.png)
+```bash
+jupyter notebook churn_project_trial.ipynb
+```
 
 ## Tech Stack
 
-Python · pandas · scikit-learn · XGBoost · imbalanced-learn (SMOTE) · SHAP · Streamlit
+**Machine learning:** Python, pandas, NumPy, scikit-learn, XGBoost, imbalanced-learn, SHAP  
+**Original dashboard:** Streamlit  
+**Static dashboard:** HTML, CSS, vanilla JavaScript  
+**Deployment:** Streamlit Community Cloud and Vercel  
+**Dataset:** Telco Customer Churn

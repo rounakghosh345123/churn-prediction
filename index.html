@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f1">
+  <title>Staywise — Retention Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-icon">s</span><span>staywise<small>RETENTION INTELLIGENCE</small></span></a>
+      <div class="workspace-label">WORKSPACE <span>01</span></div>
+      <nav aria-label="Main navigation">
+        <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span>Overview</a>
+        <a class="nav-item" href="#profile"><span class="nav-icon">◎</span>Customer profile</a>
+        <a class="nav-item" href="#signals"><span class="nav-icon">⌁</span>Risk signals</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="model-card"><span class="online-dot"></span><div><b>Prediction engine</b><small>READY · XGBOOST</small></div></div>
+        <div class="sidebar-user"><span class="avatar">CX</span><span>Retention team<small>Customer success</small></span><button id="resetButton" type="button" aria-label="Reset customer profile">↻</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><span class="breadcrumb">CUSTOMER SUCCESS</span><span class="crumb-sep">/</span><strong>Churn analysis</strong></div><div class="top-actions"><span class="data-status"><i></i> MODEL READY</span><span class="date-stamp" id="today"></span></div></header>
+      <section class="page-intro" id="overview">
+        <div><p class="eyebrow">RETENTION WORKSPACE <span>·</span> CUSTOMER 004281</p><h1>Keep good customers<br><em>close.</em></h1><p class="intro-text">Understand this customer's risk profile and find a thoughtful moment to step in.</p></div>
+        <div class="intro-stats"><span>MODEL ROC-AUC</span><b>0.839</b><small>TUNED XGBOOST</small></div>
+      </section>
+
+      <section class="content-grid">
+        <article class="card profile-card" id="profile">
+          <div class="card-heading"><div><span class="card-kicker">01 / CUSTOMER PROFILE</span><h2>Account details</h2></div><span class="edit-hint">EDIT INPUTS</span></div>
+          <div class="fields">
+            <label class="field"><span>GENDER</span><select id="gender"><option>Male</option><option>Female</option></select></label>
+            <label class="field"><span>TENURE <small>MONTHS</small></span><div class="range-wrap"><input id="tenure" type="range" min="0" max="72" value="12"><output id="tenureValue">12 mo</output></div></label>
+            <label class="field"><span>SENIOR CITIZEN</span><select id="senior"><option value="No">No</option><option value="Yes">Yes</option></select></label>
+            <label class="field"><span>MONTHLY CHARGES</span><div class="money-input"><span>$</span><input id="monthly" type="number" min="0" max="200" step=".01" value="70"></div></label>
+            <label class="field"><span>HAS PARTNER</span><select id="partner"><option value="No">No</option><option value="Yes">Yes</option></select></label>
+            <label class="field"><span>CONTRACT</span><select id="contract"><option>Month-to-month</option><option>One year</option><option>Two year</option></select></label>
+            <label class="field"><span>HAS DEPENDENTS</span><select id="dependents"><option value="No">No</option><option value="Yes">Yes</option></select></label>
+            <label class="field"><span>INTERNET SERVICE</span><select id="internet"><option>DSL</option><option>Fiber optic</option><option>No</option></select></label>
+            <label class="field"><span>PHONE SERVICE</span><select id="phone"><option value="No">No</option><option value="Yes" selected>Yes</option></select></label>
+            <label class="field"><span>PAYMENT METHOD</span><select id="payment"><option>Electronic check</option><option>Mailed check</option><option>Bank transfer (automatic)</option><option>Credit card (automatic)</option></select></label>
+            <label class="field"><span>PAPERLESS BILLING</span><select id="paperless"><option value="No">No</option><option value="Yes" selected>Yes</option></select></label>
+            <label class="field"><span>MULTIPLE LINES</span><select id="multiple"><option>No</option><option>Yes</option><option>No phone service</option></select></label>
+            <label class="field"><span>ONLINE SECURITY</span><select id="security"><option>No</option><option>Yes</option><option>No internet service</option></select></label>
+            <label class="field"><span>ONLINE BACKUP</span><select id="backup"><option>No</option><option>Yes</option><option>No internet service</option></select></label>
+            <label class="field"><span>DEVICE PROTECTION</span><select id="device"><option>No</option><option>Yes</option><option>No internet service</option></select></label>
+            <label class="field"><span>TECH SUPPORT</span><select id="support"><option>No</option><option>Yes</option><option>No internet service</option></select></label>
+            <label class="field"><span>STREAMING TV</span><select id="tv"><option>No</option><option>Yes</option><option>No internet service</option></select></label>
+            <label class="field"><span>STREAMING MOVIES</span><select id="movies"><option>No</option><option>Yes</option><option>No internet service</option></select></label>
+          </div>
+          <div class="profile-foot"><span>ESTIMATED TOTAL CHARGES</span><strong id="totalCharges">$840.00</strong><span>BASED ON TENURE × MONTHLY CHARGES</span></div>
+        </article>
+
+        <div class="right-column">
+          <article class="card risk-card">
+            <div class="card-heading"><div><span class="card-kicker">02 / CHURN PROPENSITY</span><h2>Risk assessment</h2></div><span class="live-pill"><i></i> LIVE</span></div>
+            <div class="risk-score-wrap"><div class="risk-gauge" id="riskGauge"><div class="gauge-inner"><span id="riskScore">72</span><small>RISK SCORE</small></div></div><div class="risk-summary"><span class="risk-label">CURRENT RISK</span><h3 id="riskLevel">High</h3><p id="riskSummary">This account may benefit from a proactive retention touchpoint.</p></div></div>
+            <div class="risk-scale"><span>LOW</span><span>MEDIUM</span><span>HIGH</span></div>
+            <div class="risk-divider"></div>
+            <div class="impact-row"><div><span>MONTHLY REVENUE AT RISK</span><b id="revenueAtRisk">$70.00</b></div><div><span>TENURE SEGMENT</span><b id="tenureGroup">0–12 months</b></div></div>
+            <div class="recommendation" id="recommendation"><span class="rec-icon">✳</span><div><b>Consider a personal check-in</b><small>A service review or contract conversation could help address uncertainty.</small></div></div>
+            <button class="analyze-button" id="analyzeButton" type="button">REFRESH RISK REVIEW <span>↗</span></button>
+            <p class="model-disclaimer">Browser estimate for demonstration; not the serialized Python model prediction.</p>
+          </article>
+          <article class="card signals-card" id="signals">
+            <div class="card-heading"><div><span class="card-kicker">03 / RISK SIGNALS</span><h2>Retention levers</h2></div><span class="signal-count">7 SERVICES</span></div>
+            <div class="service-summary"><div class="service-count"><b id="serviceCount">1</b><small>ACTIVE ADD-ONS</small></div><div class="service-visual" id="serviceDots" aria-label="Active add-on services"></div></div>
+            <div class="signal-list" id="signalList"></div>
+          </article>
+          <div class="note"><span>i</span><p>Risk scores help prioritize conversations—not replace them. Use context and customer preference to guide outreach.</p></div>
+        </div>
+      </section>
+      <footer><span>STAYWISE RETENTION INTELLIGENCE</span><span>TELCO CUSTOMER CHURN DATASET · MODEL ROC-AUC 0.839</span><span>BUILT FOR BETTER CUSTOMER MOMENTS</span></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
