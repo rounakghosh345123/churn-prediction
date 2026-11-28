@@ -7,7 +7,7 @@ The project includes two dashboards:
 | Dashboard | Description | Link |
 |---|---|---|
 | **Streamlit model dashboard** | Python-backed application using the trained XGBoost model, scaler, and model feature schema | [Open Streamlit dashboard](https://churn-prediction-qffknrtvw5yxztu9vv4aqz.streamlit.app/) |
-| **Vercel retention dashboard** | Browser-native customer-success workspace built with HTML, CSS, and vanilla JavaScript | [Open Vercel dashboard](https://churn-prediction.vercel.app/) |
+| **Vercel retention dashboard** | Browser-native customer-success workspace built with HTML, CSS, and vanilla JavaScript | [Open Vercel dashboard](https://churn-prediction-pied.vercel.app/) |
 
 ## Project Overview
 
@@ -70,7 +70,7 @@ The new dashboard is a static customer-success workspace with account inputs, a 
 
 The browser dashboard requires no Python, Streamlit, React, or backend. A browser cannot directly execute the Python/XGBoost pickle, so its client-side score is a transparent heuristic based on the project's documented churn drivers—not the trained model prediction. Use the Streamlit dashboard for predictions from the serialized model.
 
-**Live link:** [churn-prediction.vercel.app](https://churn-prediction.vercel.app/)
+**Live link:** [churn-prediction-pied.vercel.app](https://churn-prediction-pied.vercel.app/)
 
 ## Repository Structure
 
